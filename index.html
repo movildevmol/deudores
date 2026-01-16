@@ -1,0 +1,69 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<script type="text/javascript" src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<style>
+    .contenedor-tabla {
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-family: sans-serif;
+    }
+    /* Estilo para el scroll interno */
+    .dataTables_scrollBody {
+        border-bottom: 1px solid #ddd !important;
+    }
+    table.dataTable thead th {
+        background-color: #0073aa;
+        color: white;
+    }
+</style>
+
+<div class="contenedor-tabla">
+    <table id="miTablaGoogle" class="display nowrap" style="width:100%">
+        <thead>
+            </thead>
+        <tbody>
+            </tbody>
+    </table>
+</div>
+
+<script>
+$(document).ready(function() {
+    // URL de tu Google Sheet en formato CSV
+    const url = 'https://docs.google.com/spreadsheets/d/1LM90iP9uTjPwQ8PD0SmmlMTn4enZxuWe1INotrjvfHA/export?format=csv&gid=0';
+
+    Papa.parse(url, {
+        download: true,
+        header: true,
+        complete: function(results) {
+            const data = results.data;
+            const columns = [];
+            
+            // Generar nombres de columnas basados en la primera fila
+            if (data.length > 0) {
+                Object.keys(data[0]).forEach(key => {
+                    columns.push({ title: key, data: key });
+                });
+            }
+
+            // Inicializar DataTables
+            $('#miTablaGoogle').DataTable({
+                data: data,
+                columns: columns,
+                responsive: true,
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' // Traducción al español
+                },
+                scrollY: '400px', // Altura del scroll
+                scrollX: true,    // Scroll horizontal si es necesario
+                scrollCollapse: true,
+                paging: true,     // Activar paginación (puedes ponerlo en false si quieres solo scroll)
+                pageLength: 25    // Cantidad de filas por página
+            });
+        }
+    });
+});
+</script>
